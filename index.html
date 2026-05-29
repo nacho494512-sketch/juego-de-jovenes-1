@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+    <title>Juan 8:12 - El Gran Escape Épico</title>
+    <style>
+        body {
+            background-color: #06060c;
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 100vh;
+            margin: 0;
+            padding: 5px;
+            box-sizing: border-box;
+            overflow: hidden;
+            touch-action: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        h1 { color: #ffcc00; margin: 3px 0; font-size: 20px; text-shadow: 0 0 15px rgba(255,204,0,0.4); text-transform: uppercase; letter-spacing: 1px; text-align: center; }
+        #canvasJuego { border: 3px solid #3a3d52; border-radius: 12px; display: none; box-shadow: 0 0 30px rgba(0,0,0,0.8); max-width: 100%; height: auto; }
+        
+        #pantalla-inicio {
+            background: #11111a;
+            padding: 15px;
+            border-radius: 16px;
+            border: 3px solid #ffcc00;
+            text-align: center;
+            box-shadow: 0 0 35px rgba(255, 204, 0, 0.2);
+            width: 95%;
+            max-width: 580px;
+            box-sizing: border-box;
+            max-height: 92vh;
+            overflow-y: auto;
+            margin-top: 10px;
+        }
+        input, select, button {
+            padding: 10px;
+            margin: 6px 0;
+            width: 95%;
+            border-radius: 8px;
+            border: none;
+            font-size: 15px;
+            box-sizing: border-box;
+        }
+        input, select { background: #1f1f33; color: white; border: 1px solid #444; text-align: center; font-weight: bold; }
+        select { text-align-last: center; cursor: pointer; }
+        button { background: #ffcc00; color: black; font-weight: bold; cursor: pointer; transition: 0.2s; text-transform: uppercase; }
+        button:hover { background: #ffe066; }
+
+        #panel-preguntas {
+            width: 95%;
+            max-width: 780px;
+            background: #11111a;
+            padding: 10px;
+            margin-top: 6px;
+            border-radius: 10px;
+            border-top: 4px solid #ffcc00;
+            display: none;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.6);
+            text-align: center;
+            box-sizing: border-box;
+            max-height: 180px;
+            overflow-y: auto;
+        }
+        .pregunta { font-size: 14px; font-weight: bold; color: #fff; margin-bottom: 8px; text-shadow: 0 2px 4px rgba(0,0,0,0.5); line-height: 1.3; }
+        
+        /* Contenedor adaptativo: Lista en PC, Rejilla compacta en Celulares */
+        .contenedor-botones-opciones {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 6px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .btn-opcion {
+            background: #252542;
+            color: #00ffcc;
+            border: 1px solid #3a3d52;
+            padding: 8px 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            text-align: left;
+            width: 100%;
+            margin: 0;
+            text-transform: none;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            white-space: normal;
+            word-wrap: break-word;
+        }
+        
+        /* Tabla de posiciones */
+        #tabla-leaderboard { width: 100%; margin-top: 10px; border-collapse: collapse; font-size: 12px; }
+        #tabla-leaderboard th { background: #1b1b2f; color: #ffcc00; padding: 6px; }
+        #tabla-leaderboard th, #tabla-leaderboard td { border: 1px solid #252542; padding: 6px; text-align: center; }
+        .badge-win { color: #00ffaa; font-weight: bold; }
+        .badge-lose { color: #ff4444; font-weight: bold; }
+        
+        .btn-borrar {
+            background: none; color: #ff4444; border: none; font-size: 14px;
+            cursor: pointer; padding: 0; margin: 0; width: auto; display: inline;
+        }
+
+        /* Controles Móviles Optimizados para no empujar la pantalla */
+        #controles-movil {
+            display: none;
+            width: 100%;
+            max-width: 360px;
+            margin-top: 5px;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 5px;
+            box-sizing: border-box;
+        }
+        .cruceta {
+            display: grid;
+            grid-template-columns: repeat(3, 42px);
+            grid-template-rows: repeat(3, 42px);
+            gap: 4px;
+        }
+        .btn-touch {
+            background: rgba(255, 255, 255, 0.15);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: none;
+            width: 100%; height: 100%; padding: 0; margin: 0;
+        }
+        .btn-touch:active { background: rgba(255, 204, 0, 0.7); border-color: #ffcc00; }
+        #btn-movil-escudo {
+            width: 65px; height: 65px;
+            background: rgba(0, 255, 204, 0.2);
+            border: 2px solid #00ffcc;
+            font-size: 11px;
+            color: #00ffcc;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        #btn-movil-escudo:active { background: #00ffcc; color: black; }
+
+        /* CONSULTA DE PANTALLA: Optimizaciones críticas para Celulares */
+        @media (max-width: 600px) {
+            body { justify-content: center; }
+            h1 { font-size: 16px; }
+            #panel-preguntas { max-height: 160px; }
+            /* Magia: Pone las opciones en dos columnas para ahorrar un 50% de espacio vertical */
+            .contenedor-botones-opciones {
+                grid-template-columns: 1fr 1fr;
+                gap: 4px;
+            }
+            /* La opción 5 (si queda huérfana) se estira horizontalmente de forma elegante */
+            .btn-opcion:nth-child(5) {
+                grid-column: span 2;
+            }
+            .btn-opcion {
+                font-size: 11px;
+                padding: 6px 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>⚡ EL GRAN ESCAPE: JUAN 8:12 ⚡</h1>
+
+    <!-- PANTALLA PRINCIPAL -->
+    <div id="pantalla-inicio">
+        <h2>Registro de Navegante</h2>
+        <p style="color: #bbb; font-size: 12px; margin-top: -5px; line-height: 1.3;">
+            Esquiven el fango y busquen la luz. ¡Responder mal quita vidas!<br>
+            Si mueren, un <strong>Intercesor</strong> tendrá 32 segundos para salvarlos.<br>
+            Escudo de la Fe = 1 uso por nivel.
+        </p>
+        
+        <input type="text" id="nombre-jugador" placeholder="Nombre del participante..." autocomplete="off">
+        
+        <label style="font-size:12px; color:#ffcc00; font-weight:bold; display:block; margin-top:3px;">Dispositivo de juego:</label>
+        <select id="selector-dispositivo">
+            <option value="auto">Detectar Automáticamente</option>
+            <option value="pc">Computadora (Teclado)</option>
+            <option value="movil">Celular / Tablet (Táctil)</option>
+        </select>
+
+        <button id="btn-empezar" onclick="comenzarJuego()">INICIAR MISIÓN COOPERATIVA</button>
+        
+        <h3>🏆 Tabla de Posiciones</h3>
+        <table id="tabla-leaderboard">
+            <thead>
+                <tr><th>Nombre</th><th>Resultado</th><th>Tiempo</th><th>Puntos</th><th>❌</th></tr>
+            </thead>
+            <tbody id="cuerpo-tabla"></tbody>
+        </table>
+    </div>
+
+    <!-- ESCENARIO DE JUEGO -->
+    <canvas id="canvasJuego" width="800" height="380"></canvas>
+    
+    <!-- CONTROLES MÓVILES -->
+    <div id="controles-movil">
+        <div class="cruceta">
+            <div></div>
+            <button class="btn-touch" id="pad-arriba">▲</button>
+            <div></div>
+            <button class="btn-touch" id="pad-izquierda">◀</button>
+            <div></div>
+            <button class="btn-touch" id="pad-derecha">▶</button>
+            <div></div>
+            <button class="btn-touch" id="pad-abajo">▼</button>
+            <div></div>
+        </div>
+        <button id="btn-movil-escudo">ESCUDO</button>
+    </div>
+
+    <!-- PANEL DE PREGUNTAS CON BOTONES DINÁMICOS -->
+    <div id="panel-preguntas">
+        <div id="texto-pregunta" class="pregunta">???</div>
+        <div id="contenedor-opciones" class="contenedor-botones-opciones"></div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById("canvasJuego");
+        const ctx = canvas.getContext("2d");
+        const txtPregunta = document.getElementById("texto-pregunta");
+        const contenedorOpciones = document.getElementById("contenedor-opciones");
+        const pInicio = document.getElementById("pantalla-inicio");
+        const pPreguntas = document.getElementById("panel-preguntas");
+        const divControlesMovil = document.getElementById("controles-movil");
+
+        // BANCO GENERAL AMPLIADO (40 PREGUNTAS NORMALES)
+        const bancoPreguntas = [
+            { q: "Quién construyó el arca para salvarse del diluvio?", op: ["Moisés", "Noé", "Abraham", "José", "David"], c: "2" },
+            { q: "Qué gigante filisteo fue derrotado por el joven David?", op: ["Goliat", "Saúl", "Salomón", "Sansón", "Herodes"], c: "1" },
+            { q: "Cuál es el primer libro de la Biblia?", op: ["Apocalipsis", "Éxodo", "Mateo", "Génesis", "Lucas"], c: "4" },
+            { q: "Cuántos discípulos directos eligió Jesús para su ministerio?", op: ["10", "7", "12", "40", "3"], c: "3" },
+            { q: "Según Juan 8:12, si seguimos a Jesús, en dónde NO andaremos?", op: ["En problemas", "En el desierto", "En escasez", "En tinieblas", "En soledad"], c: "4" },
+            { q: "Quién fue tragado por un gran pez por intentar huir de Dios?", op: ["Jonás", "Daniel", "Pedro", "Elías", "Pablo"], c: "1" },
+            { q: "Qué mar abrió Moisés usando su vara para que pasara el pueblo?", op: ["Mar Muerto", "Mar Negro", "Mar de Galilea", "Mar Caspio", "Mar Rojo"], c: "5" },
+            { q: "Debido a su fidelidad en la oración, dónde fue arrojado Daniel?", op: ["A una cárcel", "Al foso de los leones", "Al desierto", "A un horno de fuego", "Al mar"], c: "2" },
+            { q: "Cuál es el libro de la Biblia que contiene más capítulos?", op: ["Proverbios", "Salmos", "Isaías", "Mateo", "Génesis"], c: "2" },
+            { q: "Cómo se llamaba la madre terrenal de nuestro Salvador Jesús?", op: ["Marta", "Sara", "María", "Magdalena", "Ester"], c: "3" },
+            { q: "Qué sabio rey construyó el primer gran templo en Jerusalén?", op: ["David", "Saúl", "Salomón", "Baltasar", "Ezequías"], c: "3" },
+            { q: "En qué pequeña ciudad de Judea nació el niño Jesús?", op: ["Nazaret", "Jerusalén", "Belén", "Jericó", "Damasco"], c: "3" },
+            { q: "Quién ayudó a Moisés a hablar ante el Faraón?", op: ["Aarón", "Josué", "Caleb", "Jetro", "José"], c: "1" },
+            { q: "Qué hombre de la Biblia tenía una fuerza sobrenatural ligada a su cabello?", op: ["Gedeón", "Sansón", "Saúl", "Goliat", "Juan el Bautista"], c: "2" },
+            { q: "Qué apóstol negó a Jesús tres veces antes de que cantara el gallo?", op: ["Juan", "Tomás", "Judas", "Pedro", "Andrés"], c: "4" },
+            { q: "Qué ciudad cayó tras el pueblo marchar y tocar las trompetas durante 7 días?", op: ["Nínive", "Babilonia", "Jericó", "Sodoma", "Samaria"], c: "3" },
+            { q: "Quién fue vendido por sus propios hermanos como esclavo hacia Egipto?", op: ["Benjamín", "José", "Isaac", "Jacob", "Esaú"], c: "2" },
+            { q: "Qué profeta fue llevado al cielo en un torbellino y un carro de fuego?", op: ["Elías", "Eliseo", "Isaías", "Jeremías", "Ezequiel"], c: "1" },
+            { q: "Cuántos días y noches llovió sobre la Tierra durante el Diluvio?", op: ["7 días", "12 días", "3 días", "40 días", "100 días"], c: "4" },
+            { q: "Quién escribió la mayoría de las cartas del Nuevo Testamento?", op: ["Pedro", "Juan", "Pablo", "Mateo", "Santiago"], c: "3" },
+            { q: "Qué animal habló a Balaam en el camino?", op: ["Un camello", "Un caballo", "Un asna", "Un león", "Anfibia"], c: "3" },
+            { q: "Cuál fue el monte donde Dios le entregó las Tablas de la Ley a Moisés?", op: ["Monte Sinaí", "Monte Horeb", "Monte de los Olivos", "Monte Carmelo", "Monte Ararat"], c: "1" },
+            { q: "Cómo se llamaba el jardín perfecto donde vivieron Adán y Eva?", op: ["Canaán", "Edén", "Jericó", "Gólgota", "Getsemaní"], c: "2" },
+            { q: "Qué milagro hizo Jesús en las bodas de Caná?", op: ["Multiplicar panes", "Caminar en el agua", "Sanar un ciego", "Convertir agua en vino", "Resucitar a Lázaro"], c: "4" },
+            { q: "Quién fue el primer mártir de la iglesia cristiana en el libro de Hechos?", op: ["Esteban", "Felipe", "Santiago", "Lucas", "Timoteo"], c: "1" },
+            { q: "De qué madera construyó Noé la majestuosa Arca?", op: ["Pino", "Roble", "Ciprés", "Gober", "Cedro"], c: "4" },
+            { q: "Cuántas plagas envió Dios sobre Egipto para liberar a su pueblo?", op: ["3 plagas", "7 plagas", "10 plagas", "12 plagas", "40 plagas"], c: "3" },
+            { q: "Qué pan del cielo envió Dios a los israelitas en el desierto?", op: ["Ázimo", "Maná", "Codornices", "Cereal", "Higo"], c: "2" },
+            { q: "Quién fue arrojado a un horno de fuego junto a Sadrac y Mesac?", op: ["Abed-nego", "Daniel", "Ezequiel", "Jeremías", "Baltasar"], c: "1" },
+            { q: "Cuál era el oficio original de los hermanos Simón Pedro y Andrés?", op: ["Carpinteros", "Cobradores de impuestos", "Pastores", "Pescadores", "Médicos"], c: "4" },
+            { q: "Quién fue el sucesor directo de Moisés para guiar al pueblo a la Tierra Prometida?", op: ["Josué", "Caleb", "Aarón", "Gedeón", "Eleazar"], c: "1" },
+            { q: "A quién resucitó Jesús tras llevar cuatro días en la tumba?", op: ["Jairo", "Bartimeo", "Zaqueo", "Lázaro", "Malco"], c: "4" },
+            { q: "Qué arco puso Dios en las nubes como señal de su pacto eterno con la Tierra?", op: ["Arco de flechas", "Arcoíris", "Arco de triunfo", "Neblina", "Aurora"], c: "2" },
+            { q: "Cuál era el nombre del primo de Jesús que predicaba bautizando en el desierto?", op: ["Juan el Bautista", "Santiago", "Juan el Evangelista", "Felipe", "Andrés"], c: "1" },
+            { q: "Qué recolectó la paloma que envió Noé para saber si las aguas habían bajado?", op: ["Una rama de olivo", "Una espiga de trigo", "Una flor", "Un fruto", "Una piedra"], c: "1" },
+            { q: "Quién era el rey de Israel famoso por su inmensa sabiduría y riquezas?", op: ["Saúl", "David", "Salomón", "Jeroboam", "Acab"], c: "3" },
+            { q: "En qué río fue bautizado nuestro Señor Jesús por Juan?", op: ["Nilo", "Éufrates", "Tígris", "Jordán", "Níger"], c: "4" },
+            { q: "Quién fue la esposa de Abraham y madre de Isaac en su vejez?", op: ["Rebeca", "Raquel", "Lea", "Sara", "Agar"], c: "4" },
+            { q: "Qué regalo especial le dio Jacob a su hijo amado José?", op: ["Un anillo de oro", "Una túnica de diversos colores", "Un cayado de pastor", "Un escudo", "Una espada"], c: "2" },
+            { q: "Cuál de los evangelios es el más corto del Nuevo Testamento?", op: ["Mateo", "Marcos", "Lucas", "Juan", "Hechos"], c: "2" }
+        ];
+
+        // POZO DIFÍCIL / DOCTRINAL AMPLIADO (20 PREGUNTAS)
+        const bancoDificiles = [
+            { q: "Cuál de estos reinos destruyó Jerusalén en tiempos de Joaquín?", op: ["Asiria", "Medo-Persia", "Grecia", "Babilonia", "Roma"], c: "4" },
+            { q: "Quién fue el rey de Israel que sucedió inmediatamente al rey Saúl?", op: ["Salomón", "David", "Roboam", "Jeroboam", "Ezequías"], c: "2" },
+            { q: "Qué profeta profetizó detalladamente sobre los huesos secos?", op: ["Isaías", "Jeremías", "Daniel", "Oseas", "Ezequiel"], c: "5" },
+            { q: "En qué isla se encontraba desterrado el apóstol Juan al recibir el Apocalipsis?", op: ["Malta", "Chipre", "Patmos", "Creta", "Sicilia"], c: "3" },
+            { q: "Cuál fue el rey de Judá al que Dios le añadió 15 años más de vida?", op: ["Josías", "Manasés", "Acaz", "Ezequías", "Uzías"], c: "4" },
+            { q: "Qué libro narra la historia de una mujer moabita que sigue a Noemí?", op: ["Ester", "Rut", "Jueces", "Cantares", "Lamentaciones"], c: "2" },
+            { q: "Quiénes murieron instantáneamente por mentirle al Espíritu Santo en Hechos?", op: ["Félix y Drusila", "Aquila y Priscila", "Ananías y Safira", "Himeneo y Fileto", "Alejandro y Demetrio"], c: "3" },
+            { q: "Qué carta de Pablo trata específicamente la libertad cristiana frente al legalismo?", op: ["Efesios", "Romanos", "Gálatas", "Colosenses", "Filipenses"], c: "3" },
+            { q: "Quién sustituyó a Judas Iscariote como el apóstol número doce por sorteo?", op: ["Matías", "Bernabé", "Silas", "Timoteo", "Apolos"], c: "1" },
+            { q: "A quién se le atribuye históricamente la autoría de Lamentaciones?", op: ["Isaías", "Jeremías", "Baruc", "Esdras", "Nehemías"], c: "2" },
+            { q: "Qué profeta confrontó al rey David por su pecado usando una parábola?", op: ["Elías", "Eliseo", "Natán", "Samuel", "Gad"], c: "3" },
+            { q: "Cuál de los siguientes personajes NO fue uno de los jueces de Israel?", op: ["Gedeón", "Sansón", "Débora", "Jefté", "Roboam"], c: "5" },
+            { q: "A qué iglesia del Apocalipsis Jesús le reclama perder su 'primer amor'?", op: ["Esmirna", "Pérgamo", "Éfeso", "Laodicea", "Filadelfia"], c: "3" },
+            { q: "Cuántas veces rodeó el pueblo la ciudad de Jericó en los 7 días totales?", op: ["7 veces", "13 veces", "14 veces", "21 veces", "1 vez"], c: "2" },
+            { q: "Qué emperador persa decretó el regreso para reconstruir el templo?", op: ["Nabucodonosor", "Ciro el Grande", "Darío el Medo", "Jerjes", "Artajerjes"], c: "2" },
+            { q: "Cómo se llamaba el sumo sacerdote que presidió el juicio contra Jesús?", op: ["Anás", "Caifás", "Gamaliel", "Esdrás", "Melquisedec"], c: "2" },
+            { q: "Qué filistea sedujo a Sansón para descubrir el secreto de su fuerza?", op: ["Dalila", "Jezabel", "Atalía", "Herodías", "Vashti"], c: "1" },
+            { q: "En qué libro del Antiguo Testamento no se menciona la palabra 'Dios'?", op: ["Rut", "Ester", "Eclesiastés", "Cantar de los Cantares", "Oseas"], c: "2" },
+            { q: "Cuál tribu de Israel fue consagrada al servicio del Tabernáculo y no recibió tierras?", op: ["Judá", "Efraín", "Benjamín", "Leví", "Dan"], c: "4" },
+            { q: "Qué profeta subió al Monte Carmelo para desafiar a los profetas de Baal?", op: ["Elías", "Eliseo", "Isaías", "Amós", "Miqueas"], c: "1" }
+        ];
+
+        let pozoNormalesActivo = [];
+        let pozoDificilesActivo = [];
+
+        let preguntaFaseInicial = null;
+        let preguntaFaseSalida = null;
+        let preguntaRescate = null;
+
+        let nivel = 1; let juegoTerminado = true; let idAnimacion; 
+        let nombreActual = ""; let tiempoInicio; let vidas = 2; let puntos = 0;
+        let luzEncendida = false; let preguntaDesbloqueada = false;
+        
+        let modoRescate = false; let tiempoLimiteRescate = 0; let numeroIntercesor = 0;
+        let escudoActivo = false; let escudoDisponible = true; let tiempoEscudo = 0; let radioLuzActual = 110;
+        
+        let jugador = { x: 50, y: 190, r: 14, velocidadBase: 4.8, velocidadActual: 4.8 };
+        const puerta = { x: 740, y: 140, ancho: 20, alto: 100 };
+        
+        let enemigos = []; let oportunidades = []; let fangos = []; let particulas = [];
+        let leaderboard = JSON.parse(localStorage.getItem("leaderboard_celula_v7")) || [];
+        let teclas = {};
+        let esDispositivoMovil = false;
+        
+        function resetearControles() { teclas = {}; }
+
+        window.addEventListener("keydown", (e) => {
+            if(["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(e.key.toLowerCase())) {
+                e.preventDefault();
+            }
+            teclas[e.key.toLowerCase()] = true;
+            
+            if (e.key === " " && !juegoTerminado && escudoDisponible && !escudoActivo && luzEncendida && !modoRescate) {
+                activarEscudoDefe();
+            }
+
+            if (!juegoTerminado && ["1", "2", "3", "4", "5"].includes(e.key)) {
+                procesarRespuestaPorIndice(parseInt(e.key) - 1);
+            }
+        });
+        window.addEventListener("keyup", (e) => { teclas[e.key.toLowerCase()] = false; });
+
+        function vincularBotonesVirtuales() {
+            const configurarPad = (id, tecla) => {
+                const btn = document.getElementById(id);
+                btn.addEventListener("touchstart", (e) => { e.preventDefault(); teclas[tecla] = true; });
+                btn.addEventListener("touchend", (e) => { e.preventDefault(); teclas[tecla] = false; });
+            };
+            configurarPad("pad-arriba", "arrowup");
+            configurarPad("pad-abajo", "arrowdown");
+            configurarPad("pad-izquierda", "arrowleft");
+            configurarPad("pad-derecha", "arrowright");
+
+            document.getElementById("btn-movil-escudo").addEventListener("touchstart", (e) => {
+                e.preventDefault();
+                if (!juegoTerminado && escudoDisponible && !escudoActivo && luzEncendida && !modoRescate) {
+                    activarEscudoDefe();
+                }
+            });
+        }
+        vincularBotonesVirtuales();
+
+        function activarEscudoDefe() {
+            escudoActivo = true; escudoDisponible = false; tiempoEscudo = 180; 
+        }
+
+        function procesarRespuestaPorIndice(index) {
+            if (juegoTerminado) return;
+            resetearControles();
+            const opcionMarcada = (index + 1).toString();
+
+            if (modoRescate) {
+                if (opcionMarcada === preguntaRescate.c) {
+                    vidas = 1; 
+                    modoRescate = false; 
+                    puntos += 150;
+                    alert("¡LOGRADO! El Intercesor respondió correctamente. ¡El conductor vuelve!");
+                    actualizarInterfaz();
+                } else {
+                    alert("¡ERROR DEL INTERCESOR! Las tinieblas se cerraron por completo.");
+                    terminarPartida("Atrapado");
+                }
+            } else if (!luzEncendida) {
+                if (opcionMarcada === preguntaFaseInicial.c) {
+                    luzEncendida = true; puntos += 100;
+                    crearParticulas(jugador.x, jugador.y, "#fffb00");
+                    actualizarInterfaz();
+                } else {
+                    vidas--;
+                    crearParticulas(jugador.x, jugador.y, "#ff0000");
+                    if (vidas < 0) {
+                        activarPortalRescate();
+                    } else {
+                        alert(`¡Fallo! Respuesta incorrecta. Pierden 1 Vida. Les queda ${vidas} vida.`);
+                        extraerSiguientePreguntaInicial();
+                        actualizarInterfaz();
+                    }
+                }
+            } else if (preguntaDesbloqueada) {
+                if (opcionMarcada === preguntaFaseSalida.c) {
+                    puntos += 200; 
+                    abrirPuerta();
+                } else {
+                    vidas--;
+                    crearParticulas(jugador.x, jugador.y, "#ff0000");
+                    if (vidas < 0) {
+                        activarPortalRescate();
+                    } else {
+                        alert(`¡Fallo en la salida! Pierden 1 Vida. Les queda ${vidas} vida.`);
+                        extraerSiguientePreguntaSalida();
+                        actualizarInterfaz();
+                    }
+                }
+            }
+        }
+
+        function mezclarArray(arr) {
+            return arr.sort(() => Math.random() - 0.5);
+        }
+
+        function extraerSiguientePreguntaInicial() {
+            if (pozoNormalesActivo.length === 0) rellenarPozos();
+            preguntaFaseInicial = pozoNormalesActivo.pop();
+        }
+
+        function extraerSiguientePreguntaSalida() {
+            if (pozoNormalesActivo.length === 0) rellenarPozos();
+            preguntaFaseSalida = pozoNormalesActivo.pop();
+        }
+
+        function rellenarPozos() {
+            pozoNormalesActivo = mezclarArray([...bancoPreguntas]);
+            pozoDificilesActivo = mezclarArray([...bancoDificiles]);
+        }
+
+        function eliminarRegistro(index) {
+            if (confirm("¿Borrar este intento?")) {
+                leaderboard.splice(index, 1);
+                localStorage.setItem("leaderboard_celula_v7", JSON.stringify(leaderboard));
+                actualizarTabla();
+            }
+        }
+
+        function actualizarTabla() {
+            leaderboard.sort((a, b) => b.puntos - a.puntos || a.tiempo - b.tiempo);
+            document.getElementById("cuerpo-tabla").innerHTML = leaderboard.map((j, index) => 
+                `<tr>
+                    <td><strong>${j.nombre}</strong></td>
+                    <td class="${j.resultado === 'Escapó' ? 'badge-win' : 'badge-lose'}">${j.resultado}</td>
+                    <td>${j.tiempo.toFixed(1)}s</td>
+                    <td>${j.puntos} pts</td>
+                    <td><button class="btn-borrar" onclick="eliminarRegistro(${index})">❌</button></td>
+                </tr>`
+            ).join("");
+        }
+        actualizarTabla();
+
+        function comenzarJuego() {
+            nombreActual = document.getElementById("nombre-jugador").value.trim();
+            if (!nombreActual) return alert("Ingresa el nombre!");
+
+            const opDisp = document.getElementById("selector-dispositivo").value;
+            if (opDisp === "auto") {
+                esDispositivoMovil = /Android|iPhone|iPad|iPod|Windows Phone/i.test(navigator.userAgent);
+            } else {
+                esDispositivoMovil = (opDisp === "movil");
+            }
+
+            if (idAnimacion) cancelAnimationFrame(idAnimacion);
+            resetearControles();
+
+            rellenarPozos();
+            
+            nivel = 1; vidas = 2; puntos = 0; juegoTerminado = false; modoRescate = false;
+
+            pInicio.style.display = "none"; 
+            canvas.style.display = "block"; 
+            pPreguntas.style.display = "block";
+            
+            if (esDispositivoMovil) {
+                divControlesMovil.style.display = "flex";
+                canvas.width = 560; 
+                canvas.height = 320; 
+                jugador.y = 160;
+                puerta.y = 110;
+            } else {
+                divControlesMovil.style.display = "none";
+                canvas.width = 800;
+                canvas.height = 380;
+                jugador.y = 190;
+                puerta.y = 140;
+            }
+
+            tiempoInicio = performance.now();
+            reiniciarHabitacion();
+            idAnimacion = requestAnimationFrame(actualizar); 
+        }
+
+        function reiniciarHabitacion() {
+            jugador.x = 50; 
+            luzEncendida = false; preguntaDesbloqueada = false;
+            escudoActivo = false; escudoDisponible = true; radioLuzActual = 110;
+            resetearControles();
+
+            extraerSiguientePreguntaInicial();
+            extraerSiguientePreguntaSalida();
+
+            const factorX = canvas.width / 800;
+            const factorY = canvas.height / 380;
+            
+            fangos = [
+                { x: 280 * factorX, y: 40 * factorY, ancho: 90 * factorX, alto: 130 * factorY }, 
+                { x: 460 * factorX, y: 210 * factorY, ancho: 90 * factorX, alto: 130 * factorY }
+            ];
+            
+            enemigos = [];
+            enemigos.push({ x: 380 * factorX, y: 100 * factorY, r: 11, velocidad: 0.8 + (nivel * 0.22), tipo: "normal" });
+            enemigos.push({ x: 550 * factorX, y: 260 * factorY, r: 11, velocidad: 0.6 + (nivel * 0.22), tipo: "normal" });
+            
+            if (nivel >= 3) {
+                enemigos.push({ x: 650 * factorX, y: 180 * factorY, r: 13, velocidad: 1.5, tipo: "distraccion", amp: 3, angulo: 0 });
+            }
+
+            oportunidades = [
+                { x: (210 + Math.random()*100) * factorX, y: (60 + Math.random()*240) * factorY, recolectado: false },
+                { x: (580 + Math.random()*100) * factorX, y: (60 + Math.random()*240) * factorY, recolectado: false }
+            ];
+            actualizarInterfaz();
+        }
+
+        function activarPortalRescate() {
+            modoRescate = true;
+            tiempoLimiteRescate = 1920; 
+            numeroIntercesor = Math.floor(Math.random() * 5) + 1;
+
+            if (pozoDificilesActivo.length === 0) {
+                pozoDificilesActivo = mezclarArray([...bancoDificiles]);
+            }
+            preguntaRescate = pozoDificilesActivo.pop();
+
+            resetearControles();
+            actualizarInterfaz();
+        }
+
+        function terminarPartida(resultado) {
+            juegoTerminado = true; 
+            cancelAnimationFrame(idAnimacion); 
+            resetearControles();
+            let tiempoTotal = (performance.now() - tiempoInicio) / 1000;
+            leaderboard.push({ nombre: nombreActual, resultado: resultado, tiempo: tiempoTotal, puntos: puntos });
+            localStorage.setItem("leaderboard_celula_v7", JSON.stringify(leaderboard));
+            
+            canvas.style.display = "none"; 
+            pPreguntas.style.display = "none"; 
+            divControlesMovil.style.display = "none";
+            pInicio.style.display = "block";
+            document.getElementById("nombre-jugador").value = "";
+            actualizarTabla();
+        }
+
+        function abrirPuerta() {
+            if (nivel < 5) { 
+                nivel++; 
+                reiniciarHabitacion(); 
+            } else { 
+                alert(`¡ESPECTACULAR!\n\n${nombreActual} superó el laberinto guiado en luz.`); 
+                terminarPartida("Escapó"); 
+            }
+        }
+
+        function renderizarBotonesOpciones(objetoPregunta) {
+            contenedorOpciones.innerHTML = "";
+            objetoPregunta.op.forEach((textoOpcion, i) => {
+                const btn = document.createElement("button");
+                btn.className = "btn-opcion";
+                btn.innerHTML = `<strong>${i + 1})</strong> ${textoOpcion}`;
+                btn.onclick = () => procesarRespuestaPorIndice(i);
+                contenedorOpciones.appendChild(btn);
+            });
+        }
+
+        function actualizarInterfaz() {
+            if (modoRescate) {
+                txtPregunta.innerHTML = `<span style="color:#ff3333;">🚨 JUICIO DE GRACIA (Intercesor ${numeroIntercesor}):</span> ${preguntaRescate.q}`;
+                renderizarBotonesOpciones(preguntaRescate);
+            } else if (!luzEncendida) {
+                txtPregunta.innerHTML = `<span style="color:#ffcc00;">💡 APERTURA DE LUZ (Nivel ${nivel}):</span> ${preguntaFaseInicial.q}`;
+                renderizarBotonesOpciones(preguntaFaseInicial);
+            } else if (!preguntaDesbloqueada) {
+                txtPregunta.innerHTML = `Nivel ${nivel}/5: Luz activa. ¡Esquiven obstáculos y agarren las 2 gemas celestes!`;
+                contenedorOpciones.innerHTML = "<span style='color:#aaa; font-size:12px;'>Compañeros: ¡Guíen a viva voz al conductor!</span>";
+            } else {
+                txtPregunta.innerHTML = `<span style="color:#00ffaa;">🚪 PREGUNTA DE SALIDA (Nivel ${nivel}):</span> ${preguntaFaseSalida.q}`;
+                renderizarBotonesOpciones(preguntaFaseSalida);
+            }
+        }
+
+        function crearParticulas(x, y, color) {
+            for (let i = 0; i < 8; i++) {
+                particulas.push({
+                    x: x, y: y,
+                    vx: (Math.random() - 0.5) * 4,
+                    vy: (Math.random() - 0.5) * 4,
+                    alpha: 1,
+                    color: color
+                });
+            }
+        }
+
+        function actualizar() {
+            if (juegoTerminado) return;
+
+            if (modoRescate) {
+                tiempoLimiteRescate--;
+                if (tiempoLimiteRescate <= 0) { 
+                    alert("Se agotó el tiempo de intercesión."); 
+                    terminarPartida("Atrapado"); 
+                    return; 
+                }
+                dibujarEfectoRescate();
+                idAnimacion = requestAnimationFrame(actualizar);
+                return;
+            }
+
+            if (escudoActivo) { tiempoEscudo--; if (tiempoEscudo <= 0) escudoActivo = false; }
+
+            let enFango = false;
+            fangos.forEach(f => {
+                if (jugador.x > f.x && jugador.x < f.x + f.ancho && jugador.y > f.y && jugador.y < f.y + f.alto) enFango = true;
+            });
+            jugador.velocidadActual = enFango ? jugador.velocidadBase * 0.45 : jugador.velocidadBase;
+
+            if (teclas["arrowup"] || teclas["w"]) if (jugador.y > jugador.r) jugador.y -= jugador.velocidadActual;
+            if (teclas["arrowdown"] || teclas["s"]) if (jugador.y < canvas.height - jugador.r) jugador.y += jugador.velocidadActual;
+            if (teclas["arrowleft"] || teclas["a"]) if (jugador.x > jugador.r) jugador.x -= jugador.velocidadActual;
+            if (teclas["arrowright"] || teclas["d"]) if (jugador.x < canvas.width - jugador.r) jugador.x += jugador.velocidadActual;
+
+            enemigos.forEach(ene => {
+                let dx = jugador.x - ene.x; let dy = jugador.y - ene.y; let distancia = Math.sqrt(dx*dx + dy*dy);
+                if (distancia > 0) {
+                    if (ene.tipo === "normal") { ene.x += (dx / distancia) * ene.velocidad; ene.y += (dy / distancia) * ene.velocidad; } 
+                    else if (ene.tipo === "distraccion") { ene.angulo += 0.07; ene.x += (dx / distancia) * ene.velocidad; ene.y += (dy / distancia) * ene.velocidad + Math.sin(ene.angulo) * ene.amp; }
+                }
+
+                if (distancia < jugador.r + ene.r) {
+                    if (escudoActivo) { ene.x -= (dx / distancia) * 120; ene.y -= (dy / distancia) * 120; crearParticulas(ene.x, ene.y, "#00ffcc"); } 
+                    else {
+                        vidas--; crearParticulas(jugador.x, jugador.y, "#ff0000");
+                        if (vidas < 0) { 
+                            activarPortalRescate(); 
+                        } else { 
+                            alert(`¡Impacto! Les queda ${vidas} vida.`); jugador.x = 50; jugador.y = canvas.height/2; resetearControles(); 
+                        }
+                    }
+                }
+            });
+
+            let todasRecolectadas = true; let contadorRecolectados = 0;
+            oportunidades.forEach(op => {
+                if (op.recolectado) contadorRecolectados++;
+                if (!op.recolectado) {
+                    todasRecolectadas = false;
+                    if (luzEncendida) {
+                        let dx = jugador.x - op.x; let dy = jugador.y - op.y;
+                        if (Math.sqrt(dx*dx + dy*dy) < jugador.r + 10) { op.recolectado = true; puntos += 150; crearParticulas(op.x, op.y, "#00ffff"); }
+                    }
+                }
+            });
+
+            radioLuzActual = (contadorRecolectados === 1) ? 60 : 110;
+            if (luzEncendida && todasRecolectadas && !preguntaDesbloqueada) { preguntaDesbloqueada = true; actualizarInterfaz(); }
+
+            particulas.forEach((p, index) => { p.x += p.vx; p.y += p.vy; p.alpha -= 0.02; if (p.alpha <= 0) particulas.splice(index, 1); });
+
+            dibujarEscenario();
+            idAnimacion = requestAnimationFrame(actualizar);
+        }
+
+        function dibujarEscenario() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "rgba(45, 45, 65, 0.5)";
+            fangos.forEach(f => { ctx.fillRect(f.x, f.y, f.ancho, f.alto); ctx.strokeStyle = "#555577"; ctx.lineWidth = 1.5; ctx.strokeRect(f.x, f.y, f.ancho, f.alto); });
+
+            ctx.save(); ctx.beginPath(); ctx.rect(0, 0, canvas.width, canvas.height);
+            if (luzEncendida) ctx.arc(jugador.x, jugador.y, radioLuzActual, 0, Math.PI * 2, true);
+            ctx.fillStyle = "rgba(3, 3, 6, 0.98)"; ctx.fill(); ctx.restore();
+
+            const puertaX = canvas.width - 40;
+            ctx.fillStyle = preguntaDesbloqueada ? "#00ffaa" : "#222"; 
+            ctx.fillRect(puertaX, puerta.y, puerta.ancho, puerta.alto);
+
+            if (luzEncendida) {
+                oportunidades.forEach(op => {
+                    if (!op.recolectado && Math.sqrt((jugador.x - op.x)**2 + (jugador.y - op.y)**2) < radioLuzActual) {
+                        ctx.beginPath(); ctx.arc(op.x, op.y, 7, 0, Math.PI * 2); ctx.fillStyle = "#00ffff"; ctx.fill();
+                    }
+                });
+            }
+
+            enemigos.forEach(ene => { ctx.beginPath(); ctx.arc(ene.x, ene.y, ene.r, 0, Math.PI * 2); ctx.fillStyle = ene.tipo === "distraccion" ? "#ff00aa" : "#ff3333"; ctx.fill(); });
+            particulas.forEach(p => { ctx.save(); ctx.globalAlpha = p.alpha; ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2); ctx.fillStyle = p.color; ctx.fill(); ctx.restore(); });
+
+            ctx.beginPath(); ctx.arc(jugador.x, jugador.y, jugador.r, 0, Math.PI * 2); ctx.fillStyle = luzEncendida ? "#00bfff" : "#555"; ctx.fill();
+
+            if (escudoActivo && luzEncendida) {
+                ctx.beginPath(); ctx.arc(jugador.x, jugador.y, jugador.r + 10, 0, Math.PI * 2); ctx.strokeStyle = "rgba(0, 255, 204, 0.8)"; ctx.lineWidth = 3; ctx.stroke();
+            }
+
+            ctx.fillStyle = "#fff"; ctx.font = "bold 11px sans-serif";
+            ctx.fillText(`Vidas: ${vidas}`, 15, 20); ctx.fillText(`Pts: ${puntos}`, 15, 35);
+            ctx.fillText(`Luz: ${luzEncendida ? (radioLuzActual < 100 ? "PRUEBA ⏳" : "OK ☀️") : "OFF 🌑"}`, 15, 50);
+
+            if (preguntaDesbloqueada && jugador.x > puertaX) {
+                abrirPuerta();
+            }
+        }
+
+        function dibujarEfectoRescate() {
+            ctx.fillStyle = "rgba(120, 0, 0, 0.25)"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "#ff3333"; ctx.font = "bold 16px sans-serif"; ctx.textAlign = "center";
+            ctx.fillText(`¡CAÍDA CRÍTICA! INTERCESOR ${numeroIntercesor}`, canvas.width / 2, canvas.height / 2 - 20);
+            
+            ctx.fillStyle = "#fff"; ctx.font = "11px sans-serif";
+            ctx.fillText("¡Conductor bloqueado! Responda la pregunta teológica.", canvas.width / 2, canvas.height / 2 + 5);
+            
+            ctx.fillStyle = "#ffcc00"; ctx.font = "bold 14px sans-serif";
+            let tiempoRestante = (tiempoLimiteRescate / 60).toFixed(1);
+            ctx.fillText(`Tiempo de Gracia: ${tiempoRestante}s`, canvas.width / 2, canvas.height / 2 + 30);
+            ctx.textAlign = "left";
+        }
+    </script>
+</body>
+</html>
